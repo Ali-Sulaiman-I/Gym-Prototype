@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GymPro · Gym Management System</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ── HERO ─────────────────────────────────────────── */
+    .hero-section {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 0;
+      
+      border-bottom: 1px solid var(--border2);
+      
+    }
+
+    .hero-left {
+      padding: 4rem 3rem 4rem 4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-right: 1px solid var(--border2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-left::before {
+      content: 'GYMPRO';
+      position: absolute;
+      bottom: -20px;
+      left: -10px;
+      font-family: var(--font-display);
+      font-size: clamp(120px, 20vw, 220px);
+      color: rgba(255,255,255,0.02);
+      letter-spacing: -0.02em;
+      pointer-events: none;
+      user-select: none;
+      line-height: 1;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      width: 32px;
+      height: 1px;
+      background: var(--dark3);
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(4rem, 8vw, 7rem);
+      letter-spacing: 0.04em;
+      color: var(--pure);
+      line-height: 0.92;
+      margin-bottom: 2rem;
+    }
+
+    .hero-title em {
+      font-style: normal;
+      color: var(--subtle);
+      display: block;
+      font-size: 0.65em;
+      letter-spacing: 0.12em;
+    }
+
+    .hero-desc {
+      font-size: 0.95rem;
+      color: var(--subtle);
+      max-width: 420px;
+      line-height: 1.7;
+      margin-bottom: 3rem;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 2.5rem;
+    }
+    .hero-stat {}
+    .hero-stat-num {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      color: var(--pure);
+      line-height: 1;
+    }
+    .hero-stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    /* ── LOGIN PANEL ─────────────────────────────────── */
+    .login-panel {
+      padding: 4rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: var(--ink);
+    }
+
+    .login-panel-title {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      letter-spacing: 0.06em;
+      color: var(--pure);
+      margin-bottom: 0.3rem;
+    }
+    .login-panel-sub {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+
+    .login-form-input {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      background: var(--black);
+      border: 1px solid var(--border2);
+      border-radius: 3px;
+      color: var(--white);
+      font-size: 0.92rem;
+      font-family: var(--font-body);
+      outline: none;
+      margin-bottom: 0.9rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .login-form-input:focus {
+      border-color: var(--border4);
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.04);
+    }
+    .login-form-input::placeholder { color: var(--dark3); }
+
+    .login-input-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--subtle);
+      margin-bottom: 0.4rem;
+    }
+
+    .login-group { margin-bottom: 1rem; }
+
+    .login-error {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 3px;
+      padding: 0.75rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #ccc;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .login-error.show { display: block; }
+
+    .loading-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10,10,10,0.85);
+      border-radius: 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      z-index: 10;
+    }
+    .loading-overlay.active { opacity: 1; pointer-events: all; }
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 2px solid var(--dark3);
+      border-top-color: var(--white);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      color: var(--subtle);
+    }
+
+    .divider-line {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .divider-line::before, .divider-line::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border2);
+    }
+    .divider-line span {
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .quick-demo-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .quick-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      background: var(--black);
+      border: 1px solid var(--border2);
+      border-radius: 3px;
+      color: var(--off);
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: left;
+      box-shadow: 2px 2px 0 var(--ink), 3px 3px 0 #1a1a1a;
+      transform: translate(0,0);
+    }
+    .quick-btn:hover { background: var(--dark2); border-color: var(--border3); box-shadow: 1px 1px 0 var(--ink); transform: translate(2px,2px); }
+    .quick-btn:active { box-shadow: 0 0 0; transform: translate(3px,3px); }
+    .quick-btn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-admin  { background: var(--pure); }
+    .dot-recep  { background: var(--light); }
+    .dot-member { background: var(--subtle); }
+    .quick-btn-name { font-weight: 700; font-size: 0.78rem; }
+    .quick-btn-cred {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
+    /* ── FEATURES SECTION ────────────────────────────── */
+    .features-section {
+      border-bottom: 1px solid var(--border2);
+    }
+
+    .features-header {
+      padding: 3rem 4rem 2rem;
+      border-bottom: 1px solid var(--border2);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .features-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .features-title {
+      font-family: var(--font-display);
+      font-size: 2.8rem;
+      letter-spacing: 0.04em;
+      color: var(--pure);
+      line-height: 1;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .feature-card {
+      padding: 2rem 2.5rem;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.2s;
+    }
+    .feature-card:nth-child(3n) { border-right: none; }
+    .feature-card:nth-child(n+4) { border-bottom: none; }
+    .feature-card:hover { background: var(--dark); }
+
+    .feature-num {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      color: var(--dark3);
+      margin-bottom: 1.2rem;
+    }
+
+    .feature-icon {
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+      filter: grayscale(1);
+    }
+
+    .feature-name {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      letter-spacing: 0.06em;
+      color: var(--pure);
+      margin-bottom: 0.5rem;
+    }
+
+    .feature-desc {
+      font-size: 0.8rem;
+      color: var(--subtle);
+      line-height: 1.6;
+    }
+
+    /* ── ROLES SECTION ───────────────────────────────── */
+    .roles-section {
+      border-bottom: 1px solid var(--border2);
+    }
+
+    .roles-header {
+      padding: 3rem 4rem 2rem;
+      border-bottom: 1px solid var(--border2);
+    }
+
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .role-card {
+      padding: 2.5rem;
+      border-right: 1px solid var(--border2);
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      text-decoration: none;
+      color: inherit;
+      transition: background 0.2s;
+      position: relative;
+    }
+    .role-card:last-child { border-right: none; }
+    .role-card:hover { background: var(--dark); }
+
+    .role-number {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.2em;
+      color: var(--dark3);
+    }
+
+    .role-icon-wrap {
+      width: 48px;
+      height: 48px;
+      background: var(--dark2);
+      border: 1px solid var(--border2);
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      filter: grayscale(1);
+      box-shadow: 2px 2px 0 var(--ink), 3px 3px 0 #1a1a1a;
+    }
+
+    .role-name {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      letter-spacing: 0.04em;
+      color: var(--pure);
+    }
+
+    .role-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .role-features li {
+      font-size: 0.78rem;
+      color: var(--subtle);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+    .role-features li::before {
+      content: '—';
+      font-family: var(--font-mono);
+      color: var(--dark3);
+      flex-shrink: 0;
+    }
+
+    .role-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color 0.2s;
+      margin-top: auto;
+    }
+    .role-card:hover .role-cta { color: var(--white); }
+
+    /* ── TECH STACK SECTION ─────────────────────────── */
+    .tech-section {
+      border-bottom: 1px solid var(--border2);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .tech-left {
+      padding: 3rem 4rem;
+      border-right: 1px solid var(--border2);
+    }
+    .tech-right {
+      padding: 3rem 4rem;
+    }
+
+    .tech-title {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      letter-spacing: 0.06em;
+      color: var(--pure);
+      margin-bottom: 1.5rem;
+    }
+
+    .tech-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .tech-list li {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.82rem;
+      color: var(--subtle);
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .tech-list li:last-child { border-bottom: none; }
+    .tech-tag {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      padding: 2px 8px;
+      background: var(--dark2);
+      border: 1px solid var(--border2);
+      border-radius: 2px;
+      color: var(--off);
+      flex-shrink: 0;
+    }
+
+    /* ── FOOTER ──────────────────────────────────────── */
+    footer {
+      padding: 2rem 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer-brand {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      letter-spacing: 0.1em;
+      color: var(--dark3);
+    }
+    .footer-text {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    /* ── TICKER ──────────────────────────────────────── */
+    .ticker {
+      background: var(--pure);
+      color: var(--black);
+      overflow: hidden;
+      padding: 0.6rem 0;
+      white-space: nowrap;
+      border-top: 1px solid var(--border2);
+      border-bottom: 1px solid var(--border2);
+    }
+    .ticker-inner {
+      display: inline-flex;
+      animation: ticker 20s linear infinite;
+      gap: 0;
+    }
+    .ticker-item {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      letter-spacing: 0.18em;
+      padding: 0 2.5rem;
+    }
+    .ticker-dot {
+      font-size: 0.4rem;
+      vertical-align: middle;
+      opacity: 0.4;
+    }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    @media (max-width: 900px) {
+      .hero-section { grid-template-columns: 1fr; min-height: auto; }
+      .hero-left { border-right: none; border-bottom: 1px solid var(--border2); padding: 3rem 2rem; }
+      .login-panel { padding: 2.5rem 2rem; }
+      .features-grid { grid-template-columns: 1fr; }
+      .feature-card { border-right: none; }
+      .roles-grid { grid-template-columns: 1fr; }
+      .role-card { border-right: none; border-bottom: 1px solid var(--border2); }
+      .tech-section { grid-template-columns: 1fr; }
+      .tech-left { border-right: none; border-bottom: 1px solid var(--border2); padding: 2rem; }
+      .tech-right { padding: 2rem; }
+      .features-header { padding: 2rem; }
+      .roles-header { padding: 2rem; }
+      footer { padding: 1.5rem 2rem; flex-direction: column; gap: 0.5rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div style="display:flex;align-items:center;gap:1rem;">
+    <span class="nav-brand">GymPro</span>
+    <span class="nav-proto">Prototype v0.1</span>
+  </div>
+  <div class="nav-center">
+    <a class="nav-link" href="#features">Features</a>
+    <a class="nav-link" href="#roles">Roles</a>
+    <a class="nav-link" href="#stack">Stack</a>
+  </div>
+  <div class="nav-right">
+    <span style="font-family:var(--font-mono);font-size:0.62rem;color:var(--muted);"> · Cairo</span>
+  </div>
+</nav>
+
+<!-- HERO + LOGIN -->
+<section class="hero-section" id="home">
+
+  <div class="hero-left">
+    <p class="hero-eyebrow">Gym Management System</p>
+    <h1 class="hero-title">
+      GYM
+      <em>PRO</em>
+    </h1>
+    <p class="hero-desc">
+      A role-based gym management prototype
+      Full member lifecycle, attendance tracking, and subscription management across three access levels.
+    </p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num">3</div>
+        <div class="hero-stat-label">User Roles</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">6</div>
+        <div class="hero-stat-label">Core Features</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">0</div>
+        <div class="hero-stat-label">Dependencies</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="login-panel">
+    <div style="position:relative;">
+      <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <span class="spinner-label">Authenticating...</span>
+      </div>
+
+      <p class="login-panel-title">Sign In</p>
+      <p class="login-panel-sub">Access your account</p>
+
+      <div class="login-error" id="loginError"></div>
+
+      <div id="loginForm">
+        <div class="login-group">
+          <label class="login-input-label">Email</label>
+          <input class="login-form-input" type="email" id="emailInput" placeholder="you@gympro.com" autocomplete="email" />
+        </div>
+        <div class="login-group">
+          <label class="login-input-label">Password</label>
+          <input class="login-form-input" type="password" id="pwInput" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <button class="btn-3d" id="signInBtn" style="width:100%;margin-bottom:0;" onclick="doSignIn()">
+          Sign In &nbsp;→
+        </button>
+      </div>
+
+      <div class="divider-line"><span>Quick Demo Access</span></div>
+
+      <div class="quick-demo-grid">
+        <button class="quick-btn" data-email="admin@gympro.com" data-pw="admin123">
+          <span class="quick-btn-dot dot-admin"></span>
+          <span>
+            <span class="quick-btn-name">Admin</span><br>
+            <span style="font-family:var(--font-mono);font-size:0.6rem;color:var(--muted);">Full control · All members</span>
+          </span>
+          <span class="quick-btn-cred">admin123</span>
+        </button>
+        <button class="quick-btn" data-email="receptionist@gympro.com" data-pw="recep123">
+          <span class="quick-btn-dot dot-recep"></span>
+          <span>
+            <span class="quick-btn-name">Receptionist</span><br>
+            <span style="font-family:var(--font-mono);font-size:0.6rem;color:var(--muted);">Check-in · Attendance</span>
+          </span>
+          <span class="quick-btn-cred">recep123</span>
+        </button>
+        <button class="quick-btn" data-email="ahmed@gympro.com" data-pw="member123">
+          <span class="quick-btn-dot dot-member"></span>
+          <span>
+            <span class="quick-btn-name">Member</span><br>
+            <span style="font-family:var(--font-mono);font-size:0.6rem;color:var(--muted);">Profile · Visit history</span>
+          </span>
+          <span class="quick-btn-cred">member123</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner" id="tickerInner"></div>
+</div>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="features-header">
+    <div>
+      <p class="features-eyebrow">What's Included</p>
+      <h2 class="features-title">Core Features</h2>
+    </div>
+    <span style="font-family:var(--font-mono);font-size:0.62rem;color:var(--muted);">v0.1 · Prototype</span>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <p class="feature-num">01</p>
+      <div class="feature-icon">📋</div>
+      <p class="feature-name">Member Management</p>
+      <p class="feature-desc">Browse, search, edit and delete members. Admin has full control over all member accounts and subscription details.</p>
+    </div>
+    <div class="feature-card">
+      <p class="feature-num">02</p>
+      <div class="feature-icon">🔄</div>
+      <p class="feature-name">Subscription Control</p>
+      <p class="feature-desc">Assign monthly or annual plans, set status to active, inactive, or expired, and manage subscription dates.</p>
+    </div>
+    <div class="feature-card">
+      <p class="feature-num">03</p>
+      <div class="feature-icon">✅</div>
+      <p class="feature-name">Member Check-In</p>
+      <p class="feature-desc">Receptionist can check in members by Member ID or registered phone number with duplicate-check protection.</p>
+    </div>
+    <div class="feature-card">
+      <p class="feature-num">04</p>
+      <div class="feature-icon">📊</div>
+      <p class="feature-name">Attendance Logs</p>
+      <p class="feature-desc">Today's attendance displayed in real time. Each check-in records the method, time, and member details.</p>
+    </div>
+    <div class="feature-card">
+      <p class="feature-num">05</p>
+      <div class="feature-icon">🔐</div>
+      <p class="feature-name">Role-Based Access</p>
+      <p class="feature-desc">Three distinct roles — Admin, Receptionist, Member — each with scoped views and protected routes.</p>
+    </div>
+    <div class="feature-card">
+      <p class="feature-num">06</p>
+      <div class="feature-icon">👤</div>
+      <p class="feature-name">Member Dashboard</p>
+      <p class="feature-desc">Members can view their profile, subscription details, and personal visit history from a clean dashboard.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ROLES -->
+<section class="roles-section" id="roles">
+  <div class="roles-header">
+    <p class="features-eyebrow">Access Levels</p>
+    <h2 class="features-title">User Roles</h2>
+  </div>
+  <div class="roles-grid">
+    <a class="role-card" href="login.html?role=admin">
+      <p class="role-number">01 / Admin</p>
+      <div class="role-icon-wrap">📋</div>
+      <p class="role-name">Admin</p>
+      <ul class="role-features">
+        <li>Manage all members &amp; staff</li>
+        <li>Edit subscription plans &amp; dates</li>
+        <li>Dashboard stats &amp; analytics</li>
+        <li>Delete member accounts</li>
+      </ul>
+      <span class="role-cta">Login as Admin &nbsp;→</span>
+    </a>
+
+    <a class="role-card" href="login.html?role=receptionist">
+      <p class="role-number">02 / Receptionist</p>
+      <div class="role-icon-wrap">📅</div>
+      <p class="role-name">Receptionist</p>
+      <ul class="role-features">
+        <li>Check in members by ID or phone</li>
+        <li>View daily attendance list</li>
+        <li>Monitor active member count</li>
+        <li>Real-time log refresh</li>
+      </ul>
+      <span class="role-cta">Login as Receptionist &nbsp;→</span>
+    </a>
+
+    <a class="role-card" href="login.html?role=member">
+      <p class="role-number">03 / Member</p>
+      <div class="role-icon-wrap">🏋️</div>
+      <p class="role-name">Member</p>
+      <ul class="role-features">
+        <li>View profile &amp; membership</li>
+        <li>Track visit history</li>
+        <li>Check subscription status</li>
+        <li>Subscription start/end dates</li>
+      </ul>
+      <span class="role-cta">Login as Member &nbsp;→</span>
+    </a>
+  </div>
+</section>
+
+<!-- STACK -->
+<section class="tech-section" id="stack">
+  <div class="tech-left">
+    <p class="features-eyebrow">Prototype Stack</p>
+    <p class="tech-title">Current Tech</p>
+    <ul class="tech-list">
+      <li><span class="tech-tag">HTML</span> Vanilla semantic markup</li>
+      <li><span class="tech-tag">CSS</span> Custom properties, no frameworks</li>
+      <li><span class="tech-tag">JS</span> Vanilla ES5/ES6, zero dependencies</li>
+      <li><span class="tech-tag">DB</span> localStorage, JSON persistence</li>
+      <li><span class="tech-tag">AUTH</span> Session tokens, role-based routing</li>
+    </ul>
+  </div>
+  <div class="tech-right">
+    <p class="features-eyebrow">Production System (In Progress)</p>
+    <p class="tech-title">Coming Soon</p>
+    <ul class="tech-list">
+      <li><span class="tech-tag">API</span> Node.js + Express 5, JWT auth</li>
+      <li><span class="tech-tag">DB</span> MySQL with Sequelize ORM</li>
+      <li><span class="tech-tag">QR</span> Camera QR scanning, anti-replay</li>
+      <li><span class="tech-tag">EMAIL</span> Verification &amp; password reset</li>
+      <li><span class="tech-tag">PAY</span> Payment integration &amp; auto-expiry</li>
+    </ul>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-brand">GymPro</span>
+  <span class="footer-text">Prototype · Cairo, Egypt</span>
+  <span style="font-family:var(--font-mono);font-size:0.58rem;color:var(--dark3);">v0.1</span>
+</footer>
+
+<script src="db.js"></script>
+<script>
+  /* ── TICKER ── */
+  const items = ['MEMBER MANAGEMENT','CHECK-IN SYSTEM','ROLE-BASED ACCESS','SUBSCRIPTION TRACKING','ATTENDANCE LOGS','CAIRO EGYPT','PROTOTYPE v0.1'];
+  const doubled = [...items, ...items];
+  document.getElementById('tickerInner').innerHTML = doubled.map(t =>
+    `<span class="ticker-item">${t} <span class="ticker-dot">●</span></span>`
+  ).join('');
+
+  /* ── LOGIN LOGIC ── */
+  function setError(msg) {
+    var el = document.getElementById('loginError');
+    el.textContent = msg;
+    el.classList.toggle('show', !!msg);
+  }
+
+  function showLoading(v) {
+    document.getElementById('loadingOverlay').classList.toggle('active', v);
+  }
+
+  function doLogin(email, pw) {
+    setError('');
+    showLoading(true);
+    setTimeout(function() {
+      var result = DB.login(email, pw);
+      if (result.error) {
+        showLoading(false);
+        setError(result.error);
+        return;
+      }
+      var role = result.member.role;
+      window.location.href = role === 'admin' ? 'admin.html' : role === 'receptionist' ? 'reception.html' : 'dashboard.html';
+    }, 600);
+  }
+
+  function doSignIn() {
+    var email = document.getElementById('emailInput').value.trim();
+    var pw    = document.getElementById('pwInput').value;
+    if (!email || !pw) { setError('Please enter your email and password.'); return; }
+    doLogin(email, pw);
+  }
+
+  document.getElementById('pwInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') doSignIn();
+  });
+
+  document.querySelectorAll('.quick-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var email = this.getAttribute('data-email');
+      var pw    = this.getAttribute('data-pw');
+      document.getElementById('emailInput').value = email;
+      document.getElementById('pwInput').value    = pw;
+      doLogin(email, pw);
+    });
+  });
+</script>
+</body>
+</html>

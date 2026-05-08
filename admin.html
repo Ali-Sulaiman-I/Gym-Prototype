@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — GymPro</title>
+  <script src="db.js"></script>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .actions { display: flex; gap: 0.5rem; }
+    .btn-edit {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      padding: 5px 12px;
+      border-radius: 2px;
+      border: 1px solid var(--border2);
+      background: var(--dark2);
+      color: var(--off);
+      cursor: pointer;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: all 0.1s;
+      box-shadow: 1px 1px 0 #111, 2px 2px 0 #0a0a0a;
+      transform: translate(0,0);
+    }
+    .btn-edit:hover { background: var(--dark3); border-color: var(--border4); box-shadow: 0 0 0; transform: translate(2px,2px); }
+    .btn-edit:active { box-shadow: 0 0 0; transform: translate(2px,2px); }
+
+    .btn-del {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      padding: 5px 12px;
+      border-radius: 2px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: all 0.1s;
+    }
+    .btn-del:hover { background: rgba(255,255,255,0.04); color: var(--off); border-color: var(--border2); }
+
+    .name-cell { font-weight: 500; color: var(--pure); }
+    .mono-cell { font-family: var(--font-mono); font-size: 0.78rem; color: var(--subtle); }
+
+    .section-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .filter-btn {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 2px;
+      border: 1px solid var(--border2);
+      background: transparent;
+      color: var(--subtle);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-btn.active,
+    .filter-btn:hover { background: var(--dark2); color: var(--white); border-color: var(--border3); }
+
+    .table-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1.2rem;
+      background: var(--ink);
+      border-bottom: 1px solid var(--border2);
+    }
+    .table-meta-count {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <div style="display:flex;align-items:center;gap:1rem;">
+    <a href="index.html" style="font-family:var(--font-display);font-size:1.6rem;letter-spacing:0.12em;color:var(--pure);text-decoration:none;">GymPro</a>
+    <span class="nav-proto">Admin Panel</span>
+  </div>
+  <div class="nav-center">
+    <a class="nav-link" href="reception.html">Reception</a>
+  </div>
+  <div class="nav-right">
+    <button class="btn-3d-ghost btn-3d btn-3d-sm" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="page">
+
+  <div class="page-header">
+    <p class="page-eyebrow">Admin · Members</p>
+    <h1 class="page-title">Dashboard</h1>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <p class="stat-label">Total Members</p>
+      <p class="stat-value" id="statTotal">—</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Active</p>
+      <p class="stat-value" id="statActive">—</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Inactive</p>
+      <p class="stat-value dim" id="statInactive">—</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Expired</p>
+      <p class="stat-value faint" id="statExpired">—</p>
+    </div>
+  </div>
+
+  <!-- SEARCH + FILTER -->
+  <div class="search-wrap">
+    <input class="search-input" type="text" id="searchInput" placeholder="Search by name or email..." oninput="renderTable()" />
+  </div>
+
+  <div class="filter-row" id="filterRow">
+    <button class="filter-btn active" data-filter="all" onclick="setFilter(this,'all')">All</button>
+    <button class="filter-btn" data-filter="active" onclick="setFilter(this,'active')">Active</button>
+    <button class="filter-btn" data-filter="inactive" onclick="setFilter(this,'inactive')">Inactive</button>
+    <button class="filter-btn" data-filter="expired" onclick="setFilter(this,'expired')">Expired</button>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrap">
+    <div class="table-meta">
+      <span class="table-meta-count" id="tableCount">— members</span>
+    </div>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Plan</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="memberBody">
+        <tr><td colspan="6" class="table-empty">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <p class="modal-title">Edit Subscription</p>
+    <p class="modal-sub" id="modalMemberName"></p>
+    <div class="modal-field">
+      <label class="modal-label">Plan</label>
+      <select class="modal-select" id="editPlan">
+        <option value="monthly">Monthly</option>
+        <option value="annual">Annual</option>
+        <option value="none">None</option>
+      </select>
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">Status</label>
+      <select class="modal-select" id="editStatus">
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+        <option value="expired">Expired</option>
+      </select>
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">Start Date</label>
+      <input class="modal-input" type="date" id="editStart" />
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">End Date</label>
+      <input class="modal-input" type="date" id="editEnd" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-3d-ghost btn-3d btn-3d-sm" onclick="closeModal()">Cancel</button>
+      <button class="btn-3d btn-3d-sm" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  var raw = localStorage.getItem('gp_session');
+  if (!raw) { window.location.href = 'login.html'; }
+  var session = JSON.parse(raw);
+  if (!session || !session.member || session.member.role !== 'admin') { window.location.href = 'login.html'; }
+
+  var editingId = null;
+  var currentFilter = 'all';
+
+  function logout() { DB.logout(); window.location.href = 'login.html'; }
+
+  function loadData() {
+    var s = DB.getStats();
+    document.getElementById('statTotal').textContent    = s.total;
+    document.getElementById('statActive').textContent   = s.active;
+    document.getElementById('statInactive').textContent = s.inactive;
+    document.getElementById('statExpired').textContent  = s.expired;
+    renderTable();
+  }
+
+  function setFilter(btn, filter) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    renderTable();
+  }
+
+  function renderTable() {
+    var q = document.getElementById('searchInput').value.toLowerCase();
+    var members = DB.getMembers();
+    var filtered = members.filter(function(m) {
+      var matchQ = m.fullName.toLowerCase().includes(q) || m.email.toLowerCase().includes(q);
+      var matchF = currentFilter === 'all' || m.subscriptionStatus === currentFilter;
+      return matchQ && matchF;
+    });
+    document.getElementById('tableCount').textContent = filtered.length + ' member' + (filtered.length !== 1 ? 's' : '');
+    var tbody = document.getElementById('memberBody');
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" class="table-empty">No members found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = filtered.map(function(m) {
+      var statusClass = 'badge-' + (m.subscriptionStatus || 'inactive');
+      var planClass   = 'plan-' + (m.subscriptionPlan || 'none');
+      var roleLabel   = m.role === 'admin' ? 'Admin' : m.role === 'receptionist' ? 'Recep.' : 'Member';
+      return '<tr>' +
+        '<td class="name-cell">' + esc(m.fullName) + '</td>' +
+        '<td class="mono-cell">' + esc(m.email) + '</td>' +
+        '<td><span class="badge badge-inactive">' + roleLabel + '</span></td>' +
+        '<td><span class="plan-badge ' + planClass + '">' + (m.subscriptionPlan || 'none') + '</span></td>' +
+        '<td><span class="badge ' + statusClass + '">' + (m.subscriptionStatus || 'inactive') + '</span></td>' +
+        '<td><div class="actions">' +
+          '<button class="btn-edit" onclick="openEdit(' + m.id + ')">Edit</button>' +
+          '<button class="btn-del" onclick="deleteMember(' + m.id + ')">Del</button>' +
+        '</div></td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  function esc(s) {
+    var d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  function openEdit(id) {
+    editingId = id;
+    var m = DB.getMember(id);
+    if (!m) return;
+    document.getElementById('modalMemberName').textContent = m.fullName + ' · ' + m.email;
+    document.getElementById('editPlan').value   = m.subscriptionPlan || 'none';
+    document.getElementById('editStatus').value = m.subscriptionStatus || 'inactive';
+    document.getElementById('editStart').value  = m.subscriptionStart ? m.subscriptionStart.slice(0,10) : '';
+    document.getElementById('editEnd').value    = m.subscriptionEnd   ? m.subscriptionEnd.slice(0,10)   : '';
+    document.getElementById('editModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('editModal').classList.remove('open');
+    editingId = null;
+  }
+
+  function saveEdit() {
+    if (!editingId) return;
+    var sv = document.getElementById('editStart').value;
+    var ev = document.getElementById('editEnd').value;
+    DB.updateSubscription(editingId, {
+      subscriptionPlan:   document.getElementById('editPlan').value,
+      subscriptionStatus: document.getElementById('editStatus').value,
+      subscriptionStart:  sv ? new Date(sv).toISOString() : null,
+      subscriptionEnd:    ev ? new Date(ev).toISOString() : null
+    });
+    closeModal();
+    loadData();
+  }
+
+  function deleteMember(id) {
+    var m = DB.getMember(id);
+    if (!m) return;
+    if (confirm('Delete "' + m.fullName + '"? This cannot be undone.')) {
+      DB.deleteMember(id);
+      loadData();
+    }
+  }
+
+  loadData();
+</script>
+
+</body>
+</html>

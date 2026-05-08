@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Check-In — GymPro</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="db.js"></script>
+  <style>
+    .checkin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .checkin-panel {
+      background: var(--dark);
+      border: 1px solid var(--border2);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .cp-header {
+      padding: 1rem 1.5rem;
+      background: var(--ink);
+      border-bottom: 1px solid var(--border2);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .cp-icon {
+      width: 34px;
+      height: 34px;
+      background: var(--dark2);
+      border: 1px solid var(--border2);
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      filter: grayscale(1);
+      box-shadow: 1px 1px 0 #0a0a0a, 2px 2px 0 #111;
+    }
+    .cp-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      letter-spacing: 0.05em;
+      color: var(--pure);
+    }
+    .cp-sub {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-top: 0.1rem;
+    }
+    .cp-body { padding: 1.5rem; }
+
+    .large-input {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      letter-spacing: 0.1em;
+    }
+
+    .method-badge {
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      padding: 2px 8px;
+      border-radius: 2px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+    .method-manual_id    { background: rgba(255,255,255,0.08); color: var(--off); border: 1px solid var(--border2); }
+    .method-manual_phone { background: rgba(255,255,255,0.04); color: var(--subtle); border: 1px solid var(--border); }
+
+    .log-header {
+      padding: 1rem 1.5rem;
+      background: var(--ink);
+      border-bottom: 1px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .log-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      letter-spacing: 0.05em;
+      color: var(--pure);
+    }
+
+    .mono { font-family: var(--font-mono); }
+
+    @media (max-width: 640px) {
+      .checkin-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <div style="display:flex;align-items:center;gap:1rem;">
+    <a href="index.html" style="font-family:var(--font-display);font-size:1.6rem;letter-spacing:0.12em;color:var(--pure);text-decoration:none;">GymPro</a>
+    <span class="nav-proto">Reception</span>
+  </div>
+  <div class="nav-right">
+    <span class="nav-user" id="navName"></span>
+    <button class="btn-3d-ghost btn-3d btn-3d-sm" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="page">
+
+  <div class="page-header">
+    <p class="page-eyebrow">Receptionist Panel</p>
+    <h1 class="page-title">Member Check-In</h1>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row" style="grid-template-columns:1fr 1fr;margin-bottom:1.5rem;">
+    <div class="stat-card">
+      <p class="stat-label">Check-ins Today</p>
+      <p class="stat-value" id="statCheckins">—</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Active Members</p>
+      <p class="stat-value dim" id="statActive">—</p>
+    </div>
+  </div>
+
+  <!-- CHECK-IN PANELS -->
+  <div class="checkin-grid">
+
+    <div class="checkin-panel">
+      <div class="cp-header">
+        <div class="cp-icon">📋</div>
+        <div>
+          <p class="cp-title">By Member ID</p>
+          <p class="cp-sub">Enter the member's card ID</p>
+        </div>
+      </div>
+      <div class="cp-body">
+        <div class="field">
+          <label class="field-label">Member ID</label>
+          <input class="field-input large-input" type="text" id="memberIdInput"
+            placeholder="GP-0001"
+            oninput="this.value=this.value.toUpperCase()"
+            onkeydown="if(event.key==='Enter')checkInById()" />
+        </div>
+        <button class="btn-3d" style="width:100%;" id="idBtn" onclick="checkInById()">Check In →</button>
+        <div class="msg-box" id="idMsg"></div>
+      </div>
+    </div>
+
+    <div class="checkin-panel">
+      <div class="cp-header">
+        <div class="cp-icon">📱</div>
+        <div>
+          <p class="cp-title">By Phone</p>
+          <p class="cp-sub">Enter the registered phone number</p>
+        </div>
+      </div>
+      <div class="cp-body">
+        <div class="field">
+          <label class="field-label">Phone Number</label>
+          <input class="field-input large-input" type="tel" id="phoneInput"
+            placeholder="0100000003"
+            onkeydown="if(event.key==='Enter')checkInByPhone()" />
+        </div>
+        <button class="btn-3d btn-3d-inv" style="width:100%;" id="phoneBtn" onclick="checkInByPhone()">Check In →</button>
+        <div class="msg-box" id="phoneMsg"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LOG TABLE -->
+  <div class="table-wrap">
+    <div class="log-header">
+      <p class="log-title">Today's Attendance</p>
+      <button class="btn-3d-ghost btn-3d btn-3d-sm" onclick="loadAttendance()">↻ Refresh</button>
+    </div>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Member ID</th>
+          <th>Time</th>
+          <th>Method</th>
+        </tr>
+      </thead>
+      <tbody id="logBody">
+        <tr><td colspan="4" class="table-empty">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+  var sessionRaw = localStorage.getItem('gp_session');
+  var session = null;
+  if (sessionRaw) { try { session = JSON.parse(sessionRaw); } catch(e){} }
+  if (!session) { window.location.href = 'login.html'; }
+  else if (session.member && session.member.role === 'member') { window.location.href = 'dashboard.html'; }
+
+  var currentMember = session.member;
+  document.getElementById('navName').textContent = currentMember.fullName || '';
+
+  function logout() { DB.logout(); window.location.href = 'login.html'; }
+
+  function showMsg(id, type, text) {
+    var box = document.getElementById(id);
+    box.className = 'msg-box ' + type;
+    box.style.display = 'block';
+    box.textContent = text;
+    setTimeout(function(){ box.style.display = 'none'; }, 4000);
+  }
+
+  function checkInById() {
+    var input = document.getElementById('memberIdInput');
+    var val   = input.value.trim();
+    if (!val) return;
+    var btn = document.getElementById('idBtn');
+    btn.disabled = true; btn.textContent = 'Checking...';
+    var result = DB.checkIn(val, 'manual_id');
+    btn.disabled = false; btn.textContent = 'Check In →';
+    if (result.error) { showMsg('idMsg', 'error', result.error); }
+    else { showMsg('idMsg', 'success', result.message || 'Check-in successful'); loadAttendance(); loadStats(); }
+    input.value = ''; input.focus();
+  }
+
+  function checkInByPhone() {
+    var input = document.getElementById('phoneInput');
+    var val   = input.value.trim();
+    if (!val) return;
+    var btn = document.getElementById('phoneBtn');
+    btn.disabled = true; btn.textContent = 'Checking...';
+    var result = DB.checkInByPhone(val);
+    btn.disabled = false; btn.textContent = 'Check In →';
+    if (result.error) { showMsg('phoneMsg', 'error', result.error); }
+    else { showMsg('phoneMsg', 'success', result.message || 'Check-in successful'); loadAttendance(); loadStats(); }
+    input.value = ''; input.focus();
+  }
+
+  function loadStats() {
+    var records = DB.getTodayAttendance();
+    document.getElementById('statCheckins').textContent = records.length;
+    document.getElementById('statActive').textContent   = DB.getMembers().filter(function(m){ return m.subscriptionStatus === 'active'; }).length;
+  }
+
+  function loadAttendance() {
+    loadStats();
+    var records = DB.getTodayAttendance();
+    var tbody = document.getElementById('logBody');
+    if (!records || records.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" class="table-empty">No check-ins yet today.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = records.map(function(r) {
+      var time     = new Date(r.checkInTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      var methodMap = { manual_id: 'manual_id', manual_phone: 'manual_phone' };
+      var mClass   = 'method-badge method-' + (methodMap[r.checkInMethod] || 'manual_id');
+      var mLabel   = r.checkInMethod === 'manual_phone' ? 'Phone' : 'ID Card';
+      var name     = r.Member ? r.Member.fullName : '—';
+      var memberId = r.Member ? r.Member.memberId : '—';
+      return '<tr>' +
+        '<td>' + name + '</td>' +
+        '<td class="mono">' + memberId + '</td>' +
+        '<td class="mono">' + time + '</td>' +
+        '<td><span class="' + mClass + '">' + mLabel + '</span></td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  loadStats();
+  loadAttendance();
+</script>
+</body>
+</html>

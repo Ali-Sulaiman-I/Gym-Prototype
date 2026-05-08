@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — GymPro</title>
+  <script src="db.js"></script>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .info-panel {
+      background: var(--dark);
+      border: 1px solid var(--border2);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .ip-header {
+      padding: 1rem 1.5rem;
+      background: var(--ink);
+      border-bottom: 1px solid var(--border2);
+    }
+    .ip-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      letter-spacing: 0.06em;
+      color: var(--pure);
+    }
+
+    .ip-body { padding: 0; }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.85rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-key {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .info-val {
+      font-size: 0.85rem;
+      color: var(--off);
+      font-weight: 500;
+      text-align: right;
+    }
+    .info-val.mono {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+
+    .welcome-bar {
+      padding: 2rem 0;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border2);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .welcome-name {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      letter-spacing: 0.04em;
+      color: var(--pure);
+      line-height: 1;
+    }
+    .welcome-label {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+    .welcome-date {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--subtle);
+      text-align: right;
+    }
+
+    .visits-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .section-label {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      letter-spacing: 0.06em;
+      color: var(--pure);
+    }
+
+    @media (max-width: 640px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .welcome-bar { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <div style="display:flex;align-items:center;gap:1rem;">
+    <a href="index.html" style="font-family:var(--font-display);font-size:1.6rem;letter-spacing:0.12em;color:var(--pure);text-decoration:none;">GymPro</a>
+    <span class="nav-proto">Member</span>
+  </div>
+  <div class="nav-right">
+    <button class="btn-3d-ghost btn-3d btn-3d-sm" id="logoutBtn">Logout</button>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- WELCOME BAR -->
+  <div class="welcome-bar">
+    <div>
+      <p class="welcome-label">Welcome back</p>
+      <h1 class="welcome-name" id="welcomeName"></h1>
+    </div>
+    <div class="welcome-date" id="welcomeDate"></div>
+  </div>
+
+  <!-- INFO GRID -->
+  <div class="dashboard-grid">
+
+    <div class="info-panel">
+      <div class="ip-header">
+        <p class="ip-title">Subscription</p>
+      </div>
+      <div class="ip-body">
+        <div class="info-row">
+          <span class="info-key">Plan</span>
+          <span class="info-val" id="subPlan">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Status</span>
+          <span class="info-val" id="subStatus">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Start</span>
+          <span class="info-val mono" id="subStart">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">End</span>
+          <span class="info-val mono" id="subEnd">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-panel">
+      <div class="ip-header">
+        <p class="ip-title">Profile</p>
+      </div>
+      <div class="ip-body">
+        <div class="info-row">
+          <span class="info-key">Name</span>
+          <span class="info-val" id="profName">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Email</span>
+          <span class="info-val mono" id="profEmail">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Phone</span>
+          <span class="info-val mono" id="profPhone">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Member ID</span>
+          <span class="info-val mono" id="profMemberId">—</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- VISIT HISTORY -->
+  <div class="visits-header">
+    <p class="section-label">Visit History</p>
+    <span style="font-family:var(--font-mono);font-size:0.6rem;color:var(--muted);letter-spacing:0.1em;" id="visitCount"></span>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Method</th>
+        </tr>
+      </thead>
+      <tbody id="visitsBody">
+        <tr><td colspan="3" class="table-empty">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+  (function() {
+    var raw = localStorage.getItem('gp_session');
+    if (!raw) { window.location.replace('login.html'); return; }
+
+    var session;
+    try { session = JSON.parse(raw); } catch(_) { localStorage.removeItem('gp_session'); window.location.replace('login.html'); return; }
+
+    if (!session.member || session.member.role !== 'member') {
+      localStorage.removeItem('gp_session');
+      window.location.replace('login.html');
+      return;
+    }
+
+    var member = session.member;
+
+    // Date
+    var now = new Date();
+    var opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+    document.getElementById('welcomeDate').textContent = now.toLocaleDateString('en-GB', opts);
+
+    function render() {
+      var p = DB.getMe(member.id);
+      if (!p) { localStorage.removeItem('gp_session'); window.location.replace('login.html'); return; }
+
+      var firstName = p.fullName ? p.fullName.split(' ')[0] : 'Member';
+      document.getElementById('welcomeName').textContent = firstName;
+
+      document.getElementById('subPlan').textContent  = p.subscriptionPlan || '—';
+      document.getElementById('subStart').textContent = p.subscriptionStart ? new Date(p.subscriptionStart).toLocaleDateString('en-GB') : '—';
+      document.getElementById('subEnd').textContent   = p.subscriptionEnd   ? new Date(p.subscriptionEnd).toLocaleDateString('en-GB')   : '—';
+
+      var status = (p.subscriptionStatus || 'inactive').toLowerCase();
+      var badge  = document.createElement('span');
+      badge.className = 'badge badge-' + status;
+      badge.textContent = status;
+      var statusEl = document.getElementById('subStatus');
+      statusEl.innerHTML = '';
+      statusEl.appendChild(badge);
+
+      document.getElementById('profName').textContent     = p.fullName  || '—';
+      document.getElementById('profEmail').textContent    = p.email     || '—';
+      document.getElementById('profPhone').textContent    = p.phone     || '—';
+      document.getElementById('profMemberId').textContent = p.memberId  || '—';
+
+      var attendance = DB.getMemberAttendance(member.id);
+      var tbody = document.getElementById('visitsBody');
+
+      document.getElementById('visitCount').textContent = attendance.length + ' visit' + (attendance.length !== 1 ? 's' : '') + ' (last 20)';
+
+      if (!attendance || attendance.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" class="table-empty">No visits recorded yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = attendance.map(function(rec) {
+        var dateStr = rec.checkInTime ? new Date(rec.checkInTime).toLocaleDateString('en-GB') : '—';
+        var timeStr = rec.checkInTime ? new Date(rec.checkInTime).toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' }) : '—';
+        var method  = rec.checkInMethod === 'manual_phone' ? 'Phone' : 'ID Card';
+        return '<tr><td>' + dateStr + '</td><td style="font-family:var(--font-mono);font-size:0.78rem;">' + timeStr + '</td><td style="font-family:var(--font-mono);font-size:0.7rem;color:var(--subtle);">' + method + '</td></tr>';
+      }).join('');
+    }
+
+    render();
+
+    document.getElementById('logoutBtn').addEventListener('click', function() {
+      DB.logout();
+      localStorage.removeItem('gp_session');
+      window.location.replace('login.html');
+    });
+  })();
+</script>
+</body>
+</html>
